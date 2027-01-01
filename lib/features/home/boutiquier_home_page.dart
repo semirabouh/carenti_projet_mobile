@@ -184,104 +184,104 @@ class _BoutiquierHomePageState extends State<BoutiquierHomePage>
   }
 
   Future<void> _creerWegav() async {
-  if (_creatingWegav) return;
+    if (_creatingWegav) return;
 
-  final prenomCtrl = TextEditingController();
-  final nomCtrl = TextEditingController();
-  final telCtrl = TextEditingController();
-  final mdpCtrl = TextEditingController();
-  final formKey = GlobalKey<FormState>();
+    final prenomCtrl = TextEditingController();
+    final nomCtrl = TextEditingController();
+    final telCtrl = TextEditingController();
+    final mdpCtrl = TextEditingController();
+    final formKey = GlobalKey<FormState>();
 
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      title: const Row(
-        children: [
-          Icon(Icons.person_add_alt_1_rounded, color: _primaryGreen),
-          SizedBox(width: 8),
-          Text('Nouveau Wegav'),
-        ],
-      ),
-      content: Form(
-        key: formKey,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                controller: prenomCtrl,
-                decoration: const InputDecoration(labelText: 'Prénom'),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Requis' : null,
-              ),
-              const SizedBox(height: 10),
-              TextFormField(
-                controller: nomCtrl,
-                decoration: const InputDecoration(labelText: 'Nom'),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Requis' : null,
-              ),
-              const SizedBox(height: 10),
-              TextFormField(
-                controller: telCtrl,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(labelText: 'Téléphone'),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Requis' : null,
-              ),
-              const SizedBox(height: 10),
-              TextFormField(
-                controller: mdpCtrl,
-                obscureText: true,
-                decoration: const InputDecoration(labelText: 'Mot de passe'),
-                validator: (v) => (v == null || v.length < 6) ? 'Min. 4 caractères' : null,
-              ),
-            ],
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        title: const Row(
+          children: [
+            Icon(Icons.person_add_alt_1_rounded, color: _primaryGreen),
+            SizedBox(width: 8),
+            Text('Nouveau Wegav'),
+          ],
+        ),
+        content: Form(
+          key: formKey,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: prenomCtrl,
+                  decoration: const InputDecoration(labelText: 'Prénom'),
+                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Requis' : null,
+                ),
+                const SizedBox(height: 10),
+                TextFormField(
+                  controller: nomCtrl,
+                  decoration: const InputDecoration(labelText: 'Nom'),
+                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Requis' : null,
+                ),
+                const SizedBox(height: 10),
+                TextFormField(
+                  controller: telCtrl,
+                  keyboardType: TextInputType.phone,
+                  decoration: const InputDecoration(labelText: 'Téléphone'),
+                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Requis' : null,
+                ),
+                const SizedBox(height: 10),
+                TextFormField(
+                  controller: mdpCtrl,
+                  obscureText: true,
+                  decoration: const InputDecoration(labelText: 'Mot de passe'),
+                  validator: (v) => (v == null || v.length < 6) ? 'Min. 4 caractères' : null,
+                ),
+              ],
+            ),
           ),
         ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+          FilledButton.icon(
+            onPressed: () {
+              if (formKey.currentState?.validate() == true) {
+                Navigator.pop(ctx, true);
+              }
+            },
+            style: FilledButton.styleFrom(backgroundColor: _primaryGreen),
+            icon: const Icon(Icons.check_rounded, size: 18),
+            label: const Text('Créer'),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
-        FilledButton.icon(
-          onPressed: () {
-            if (formKey.currentState?.validate() == true) {
-              Navigator.pop(ctx, true);
-            }
-          },
-          style: FilledButton.styleFrom(backgroundColor: _primaryGreen),
-          icon: const Icon(Icons.check_rounded, size: 18),
-          label: const Text('Créer'),
-        ),
-      ],
-    ),
-  );
-
-  if (ok != true) return;
-
-  setState(() => _creatingWegav = true);
-  try {
-    final headers = Map<String, String>.from(await _authHeaders(jsonBody: true));
-    final res = await http.post(
-      Uri.parse(_apiUrl('/boutiquier/wegavs/')),
-      headers: headers,
-      body: jsonEncode({
-        'prenom': prenomCtrl.text.trim(),
-        'nom': nomCtrl.text.trim(),
-        'telephone': telCtrl.text.trim(),
-        'mot_de_passe': mdpCtrl.text,
-      }),
     );
 
-    if (res.statusCode == 201) {
-      _showSnack('Compte Wegav créé.');
-      await _fetchDashboard();
-    } else {
-      _showSnack(_extraireMessageErreur(res), isError: true);
+    if (ok != true) return;
+
+    setState(() => _creatingWegav = true);
+    try {
+      final headers = Map<String, String>.from(await _authHeaders(jsonBody: true));
+      final res = await http.post(
+        Uri.parse(_apiUrl('/boutiquier/wegavs/')),
+        headers: headers,
+        body: jsonEncode({
+          'prenom': prenomCtrl.text.trim(),
+          'nom': nomCtrl.text.trim(),
+          'telephone': telCtrl.text.trim(),
+          'mot_de_passe': mdpCtrl.text,
+        }),
+      );
+
+      if (res.statusCode == 201) {
+        _showSnack('Compte Wegav créé.');
+        await _fetchDashboard();
+      } else {
+        _showSnack(_extraireMessageErreur(res), isError: true);
+      }
+    } catch (e) {
+      _showSnack('Connexion impossible : $e', isError: true);
+    } finally {
+      if (mounted) setState(() => _creatingWegav = false);
     }
-  } catch (e) {
-    _showSnack('Connexion impossible : $e', isError: true);
-  } finally {
-    if (mounted) setState(() => _creatingWegav = false);
   }
-}
 
   Future<void> _modifierPlafondCarnet(Map carnet) async {
     final idCarnet = carnet['id_carnet'];
@@ -340,50 +340,49 @@ class _BoutiquierHomePageState extends State<BoutiquierHomePage>
     }
   }
 
-
   Future<void> _supprimerWegav(Map wegav) async {
-  final id = wegav['id_utilisateur'];
-  if (id == null) return;
+    final id = wegav['id_utilisateur'];
+    if (id == null) return;
 
-  final nomComplet = '${wegav['prenom'] ?? ''} ${wegav['nom'] ?? ''}'.trim();
-  final confirm = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      title: const Text('Supprimer le Wegav'),
-      content: Text(
-        'Supprimer le compte ${nomComplet.isEmpty ? '#$id' : nomComplet} ?',
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
-        FilledButton(
-          onPressed: () => Navigator.pop(ctx, true),
-          style: FilledButton.styleFrom(backgroundColor: const Color(0xFFB91C1C)),
-          child: const Text('Supprimer'),
+    final nomComplet = '${wegav['prenom'] ?? ''} ${wegav['nom'] ?? ''}'.trim();
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        title: const Text('Supprimer le Wegav'),
+        content: Text(
+          'Supprimer le compte ${nomComplet.isEmpty ? '#$id' : nomComplet} ?',
         ),
-      ],
-    ),
-  );
-
-  if (confirm != true) return;
-
-  try {
-    final headers = Map<String, String>.from(await _authHeaders());
-    final res = await http.delete(
-      Uri.parse(_apiUrl('/boutiquier/wegavs/$id/')),
-      headers: headers,
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFB91C1C)),
+            child: const Text('Supprimer'),
+          ),
+        ],
+      ),
     );
 
-    if (res.statusCode == 204 || (res.statusCode >= 200 && res.statusCode < 300)) {
-      _showSnack('Wegav supprimé.');
-      await _fetchDashboard();
-    } else {
-      _showSnack(_extraireMessageErreur(res), isError: true);
+    if (confirm != true) return;
+
+    try {
+      final headers = Map<String, String>.from(await _authHeaders());
+      final res = await http.delete(
+        Uri.parse(_apiUrl('/boutiquier/wegavs/$id/')),
+        headers: headers,
+      );
+
+      if (res.statusCode == 204 || (res.statusCode >= 200 && res.statusCode < 300)) {
+        _showSnack('Wegav supprimé.');
+        await _fetchDashboard();
+      } else {
+        _showSnack(_extraireMessageErreur(res), isError: true);
+      }
+    } catch (e) {
+      _showSnack('Connexion impossible : $e', isError: true);
     }
-  } catch (e) {
-    _showSnack('Connexion impossible : $e', isError: true);
   }
-}
 
   Future<void> _openCarnetDetailPage(Map carnet) async {
     final headers = await _authHeaders(jsonBody: true);
@@ -405,6 +404,23 @@ class _BoutiquierHomePageState extends State<BoutiquierHomePage>
     if (changed == true) {
       await _fetchDashboard();
     }
+  }
+
+  Future<void> _ouvrirJournalAuditWegav() async {
+    final headers = Map<String, String>.from(await _authHeaders());
+    if (!mounted) return;
+
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => WegavAuditPage(
+          apiBaseUrl: widget.apiBaseUrl,
+          headers: headers,
+          primaryGreen: _primaryGreen,
+          accentGold: _accentGold,
+          bgLight: _bgLight,
+        ),
+      ),
+    );
   }
 
   void _openTab(int index) {
@@ -463,20 +479,20 @@ class _BoutiquierHomePageState extends State<BoutiquierHomePage>
     return Scaffold(
       backgroundColor: _bgLight,
       floatingActionButton: _activeTab == 2
-    ? FloatingActionButton.extended(
-        onPressed: _creatingWegav ? null : _creerWegav,
-        backgroundColor: _primaryGreen,
-        foregroundColor: Colors.white,
-        icon: _creatingWegav
-            ? const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-              )
-            : const Icon(Icons.person_add_alt_1_rounded),
-        label: Text(_creatingWegav ? 'Création...' : 'Nouveau Wegav'),
-      )
-    : null,
+          ? FloatingActionButton.extended(
+              onPressed: _creatingWegav ? null : _creerWegav,
+              backgroundColor: _primaryGreen,
+              foregroundColor: Colors.white,
+              icon: _creatingWegav
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    )
+                  : const Icon(Icons.person_add_alt_1_rounded),
+              label: Text(_creatingWegav ? 'Création...' : 'Nouveau Wegav'),
+            )
+          : null,
       appBar: AppBar(
         backgroundColor: _primaryGreen,
         foregroundColor: Colors.white,
@@ -499,6 +515,11 @@ class _BoutiquierHomePageState extends State<BoutiquierHomePage>
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Journal El Wegav',
+            onPressed: _ouvrirJournalAuditWegav,
+            icon: const Icon(Icons.fact_check_rounded),
+          ),
           IconButton(
             tooltip: 'Actualiser',
             onPressed: _loading ? null : _fetchDashboard,
@@ -950,6 +971,7 @@ class _CarnetDetailPageState extends State<CarnetDetailPage> {
     if (!mounted) return;
     setState(() => _loading = false);
   }
+
   List<JsonMap> _parserLignesCredit(String saisie) {
     final parties = saisie.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
     final lignes = <JsonMap>[];
@@ -1286,6 +1308,95 @@ class _CarnetDetailPageState extends State<CarnetDetailPage> {
     }
   }
 
+  Future<void> _voirEtatADate() async {
+    final idCarnet = widget.carnet['id_carnet'];
+    if (idCarnet == null) return;
+
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: now,
+      firstDate: DateTime(2023, 1, 1),
+      lastDate: now,
+      helpText: 'Choisir une date de référence',
+      builder: (ctx, child) {
+        final base = Theme.of(ctx);
+        return Theme(
+          data: base.copyWith(
+            colorScheme: base.colorScheme.copyWith(
+              primary: widget.primaryGreen,
+              onPrimary: Colors.white,
+              secondary: widget.accentGold,
+              surface: Colors.white,
+              onSurface: const Color(0xFF1F2937),
+            ),
+            datePickerTheme: DatePickerThemeData(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              headerBackgroundColor: widget.primaryGreen,
+              headerForegroundColor: Colors.white,
+              todayBorder: BorderSide(color: widget.accentGold, width: 1.5),
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+    if (picked == null) return;
+
+    final dateStr =
+        '${picked.year.toString().padLeft(4, '0')}-'
+        '${picked.month.toString().padLeft(2, '0')}-'
+        '${picked.day.toString().padLeft(2, '0')}';
+
+    final uri = Uri.parse(_url('/carnets/$idCarnet/etat/'))
+        .replace(queryParameters: {'date': dateStr});
+
+    try {
+      final res = await http.get(uri, headers: widget.headers);
+      if (res.statusCode != 200) {
+        _snack(_extraireMessageErreur(res), isError: true);
+        return;
+      }
+      final decoded = jsonDecode(res.body) as Map;
+      if (!mounted) return;
+
+      final cumul = decoded['cumul_credits_date'] ?? decoded['total_credits'] ?? '-';
+      final taux = decoded['taux_utilisation_actuel'];
+      final solde = decoded['solde'];
+
+      showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          title: Row(
+            children: [
+              Icon(Icons.history_rounded, color: widget.primaryGreen),
+              const SizedBox(width: 8),
+              Text('État au $dateStr'),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Cumul crédits : $cumul MRU'),
+              if (solde != null) Text('Solde : $solde MRU'),
+              if (taux != null) Text('Taux utilisation actuel : $taux%'),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Fermer'),
+            ),
+          ],
+        ),
+      );
+    } catch (e) {
+      _snack('Connexion impossible : $e', isError: true);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final nom = (widget.carnet['client_nom'] ?? 'Client').toString();
@@ -1307,6 +1418,11 @@ class _CarnetDetailPageState extends State<CarnetDetailPage> {
           ),
           title: Text('Carnet #$idCarnet — $nom'),
           actions: [
+            IconButton(
+              tooltip: 'État à une date',
+              icon: const Icon(Icons.calendar_month_rounded),
+              onPressed: _voirEtatADate,
+            ),
             IconButton(
               tooltip: 'Effacer le carnet',
               icon: const Icon(Icons.delete_outline_rounded),
@@ -1419,7 +1535,6 @@ class _CarnetDetailPageState extends State<CarnetDetailPage> {
                       );
                     }),
                   const SizedBox(height: 16),
-                
                   const Text('Paiements enregistrés', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                   const SizedBox(height: 8),
                   if (_paiements.isEmpty)
@@ -1460,6 +1575,249 @@ class _CarnetDetailPageState extends State<CarnetDetailPage> {
                     }),
                 ],
               ),
+      ),
+    );
+  }
+}
+
+class WegavAuditPage extends StatefulWidget {
+  final String apiBaseUrl;
+  final Map<String, String> headers;
+  final Color primaryGreen;
+  final Color accentGold;
+  final Color bgLight;
+
+  const WegavAuditPage({
+    super.key,
+    required this.apiBaseUrl,
+    required this.headers,
+    required this.primaryGreen,
+    required this.accentGold,
+    required this.bgLight,
+  });
+
+  @override
+  State<WegavAuditPage> createState() => _WegavAuditPageState();
+}
+
+class _WegavAuditPageState extends State<WegavAuditPage> {
+  final TextEditingController _acteurCtrl = TextEditingController();
+  String? _selectedOperation;
+  bool _loading = true;
+  String? _error;
+  List<JsonMap> _logs = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _chargerAudit();
+  }
+
+  @override
+  void dispose() {
+    _acteurCtrl.dispose();
+    super.dispose();
+  }
+
+  String _url(String path) {
+    final base = widget.apiBaseUrl.replaceAll(RegExp(r'/+$'), '');
+    return '$base${path.startsWith('/') ? path : '/$path'}';
+  }
+
+  String _labelRole(String? role) {
+    switch ((role ?? '').toUpperCase()) {
+      case 'ELWEGAV':
+      case 'EL_WEGAV':
+        return 'El Wegav';
+      case 'BOUTIQUIER':
+        return 'Boutiquier';
+      default:
+        return role?.trim().isNotEmpty == true ? role! : 'Membre';
+    }
+  }
+
+  String _titreAction(Map<String, dynamic> item) {
+    final op = (item['operation'] ?? '').toString().toUpperCase();
+    final table = (item['table_concernee'] ?? '').toString().toUpperCase();
+
+    if (table == 'CARNET' && op == 'UPDATE') {
+      return 'Solde du carnet modifié';
+    }
+    if (table == 'PAIEMENT' && op == 'INSERT') {
+      return 'Paiement enregistré';
+    }
+    if (table == 'CREDIT' && op == 'INSERT') {
+      return 'Crédit ajouté';
+    }
+    if (op == 'DELETE') {
+      return 'Suppression effectuée';
+    }
+    return 'Action enregistrée';
+  }
+
+  String _resumeValeurs(Map<String, dynamic> item) {
+    final table = (item['table_concernee'] ?? '').toString().toUpperCase();
+    final op = (item['operation'] ?? '').toString().toUpperCase();
+    final avant = (item['ancienne_valeur'] ?? '').toString();
+    final apres = (item['nouvelle_valeur'] ?? '').toString();
+
+    final soldeAvant = RegExp(r'solde=([0-9]+)').firstMatch(avant)?.group(1);
+    final soldeApres = RegExp(r'solde=([0-9]+)').firstMatch(apres)?.group(1);
+    final montant = RegExp(r'montant=([0-9]+)').firstMatch(apres)?.group(1);
+
+    if (table == 'CARNET' && op == 'UPDATE' && soldeAvant != null && soldeApres != null) {
+      return 'Solde passé de $soldeAvant à $soldeApres MRU';
+    }
+    if (table == 'PAIEMENT' && montant != null) {
+      return 'Montant encaissé : $montant MRU';
+    }
+    if (table == 'CREDIT' && montant != null) {
+      return 'Montant du crédit : $montant MRU';
+    }
+    return 'Mise à jour enregistrée';
+  }
+
+  Future<void> _chargerAudit() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+
+    final params = <String, String>{'limit': '100'};
+    final acteurText = _acteurCtrl.text.trim();
+    if (acteurText.isNotEmpty) {
+      params['acteur_id'] = acteurText;
+    }
+    if (_selectedOperation != null && _selectedOperation!.isNotEmpty) {
+      params['operation'] = _selectedOperation!;
+    }
+
+    final uri = Uri.parse(_url('/boutiquier/audit/'))
+        .replace(queryParameters: params);
+
+    try {
+      final res = await http.get(uri, headers: widget.headers);
+      if (res.statusCode == 200) {
+        final decoded = jsonDecode(res.body) as Map;
+        final rawList = (decoded['results'] as List?) ?? const [];
+        if (!mounted) return;
+        setState(() {
+          _logs = rawList.whereType().map((e) => JsonMap.from(e)).toList();
+          _loading = false;
+        });
+      } else {
+        String detail = 'Erreur ${res.statusCode}';
+        try {
+          final body = jsonDecode(res.body) as Map;
+          detail = (body['detail'] ?? body['message'] ?? detail).toString();
+        } catch (_) {}
+        if (!mounted) return;
+        setState(() {
+          _error = detail;
+          _loading = false;
+        });
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Connexion impossible : $e';
+        _loading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: widget.bgLight,
+      appBar: AppBar(
+        backgroundColor: widget.primaryGreen,
+        foregroundColor: Colors.white,
+        title: const Text("Journal d'audit — El Wegav"),
+        actions: [
+          IconButton(
+            onPressed: _loading ? null : _chargerAudit,
+            icon: const Icon(Icons.refresh_rounded),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _acteurCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'ID acteur (optionnel)',
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                DropdownButton<String?>(
+                  value: _selectedOperation,
+                  hint: const Text('Action'),
+                  items: const [
+                    DropdownMenuItem(value: null, child: Text('Toutes')),
+                  ],
+                  onChanged: (v) => setState(() => _selectedOperation = v),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: _chargerAudit,
+                  style: FilledButton.styleFrom(backgroundColor: widget.primaryGreen),
+                  child: const Text('Filtrer'),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: _loading
+                ? Center(child: CircularProgressIndicator(color: widget.primaryGreen))
+                : _error != null
+                    ? Center(child: Text(_error!, textAlign: TextAlign.center))
+                    : _logs.isEmpty
+                        ? const Center(child: Text('Aucune activité enregistrée.'))
+                        : ListView.separated(
+                            padding: const EdgeInsets.all(16),
+                            itemCount: _logs.length,
+                            separatorBuilder: (_, __) => const SizedBox(height: 8),
+                            itemBuilder: (context, i) {
+                              final item = _logs[i];
+                              final acteur = item['acteur_id'] ?? '-';
+                              final dateStr = (item['date_action'] ?? '').toString();
+                              return Card(
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: ListTile(
+                                  leading: CircleAvatar(
+                                    backgroundColor: widget.primaryGreen.withValues(alpha: 0.12),
+                                    child: Icon(Icons.history_rounded, color: widget.primaryGreen),
+                                  ),
+                                  title: Text(
+                                    _titreAction(item),
+                                    style: const TextStyle(fontWeight: FontWeight.w700),
+                                  ),
+                                  subtitle: Text(
+                                    '${_labelRole(item['acteur_role']?.toString())} #$acteur  •  $dateStr\n'
+                                    '${_resumeValeurs(item)}',
+                                  ),
+                                  isThreeLine: true,
+                                ),
+                              );
+                            },
+                          ),
+          ),
+        ],
       ),
     );
   }
